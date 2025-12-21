@@ -1,13 +1,19 @@
-//npm 
-
- const bodyParser = require('body-parser')
+const bodyParser = require('body-parser')
 const express = require('express')
+// import path from "path"
 
-// import express from 'express'
 const app = express()
 const port = 3002
-
 app.use(bodyParser.urlencoded({extended:true}))
+
+// app.get("/", (req, res) => {
+//     res.sendFile(path.join(process.cwd(),"index.html"))
+
+// })
+
+app.get("/",(req,res) =>{
+    res.json(programmingJokes);
+})
 
 
 //  get ALL jokes → 
@@ -18,7 +24,6 @@ app.get("/jokes", (req, res) => {
 
 
 //get a random joke
-
 app.get("/random", (req, res) => {
     const random = Math.floor(Math.random() * programmingJokes.length)
     res.json(programmingJokes[random])
@@ -26,7 +31,6 @@ app.get("/random", (req, res) => {
 })
 
 //filter joke by type
-
 app.get("/filter", (req, res) => { //query joke type Backend
     const type = req.query.jokeType //backend
     const jokeFound = programmingJokes.filter(joke => joke.jokeType === type) //backend === backend
@@ -34,7 +38,6 @@ app.get("/filter", (req, res) => { //query joke type Backend
 
 })
 //get joke by id
-
 app.get("/jokes/:id", (req, res) => {
     const id = parseInt(req.params.id)//backend
     const jokeFound = programmingJokes.find(joke => joke.id === id)//backend === backend
@@ -42,9 +45,6 @@ app.get("/jokes/:id", (req, res) => {
 
 })
 
-// app.post("/jokes", (req, res) => {
-     
-// })
 
 //create jokes
 app.post("/jokes", (req, res) => {
@@ -62,7 +62,85 @@ app.post("/jokes", (req, res) => {
 
 
 
+//put update
+app.put('/jokes/:id',(req,res)=>{
+    const id = parseInt(req.params.id)
 
+    const updateJoke={
+        id:id,//1==1
+        jokeText:req.body.jokeText,
+        jokeType:req.body.jokeType
+    }
+    const indexFound = programmingJokes.findIndex(joke=>joke.id === id)
+
+    programmingJokes[indexFound] = updateJoke
+    console.log(programmingJokes)
+    res.json(updateJoke)
+
+})
+
+
+//patch by update
+app.patch('/jokes/:id',(req,res)=>{
+    const id = parseInt(req.params.id)
+
+    const vakoJokes =programmingJokes.find(joke=>joke.id ==id)
+    const updateJoke={
+        id:id,//1==1
+        jokeText:req.body.jokeText || vakoJoke.jokeText,
+        jokeType:req.body.jokeType || vakoJokes.jokeType
+
+        //if(req.body.jokeText =='' && req.body.jokeText ===null){
+//vakojoke.jokeText
+//}
+    }
+    const indexFound = programmingJokes.findIndex(joke=>joke.id === id)
+
+    programmingJokes[indexFound] = updateJoke
+    res.json(updateJoke)
+    console.log(programmingJokes)
+    
+
+})
+
+//delete joke by id
+app.delete('/jokes/:id',(req,res)=>{
+    const id =parseInt(req.params.id)
+    const jokeIndex = programmingJokes.findIndex(joke => joke.id === id);
+    const deletedJoke = programmingJokes.splice(jokeIndex, 1);
+    //console.log(deletedJoke);
+    res.json(programmingJokes)
+    
+
+    
+})
+
+
+//delete all 
+app.delete('/all', (req, res) => {  //1
+    const key = req.query.key
+    console.log(key)
+    if (key === apiKey) {
+        // console.log(key)
+        programmingJokes = []
+        res.status(200)
+            .json({
+                message: res.statusMessage
+            })
+    } else {
+        res.status(403).json({
+            message: 'not authorized'
+        })
+    }
+
+
+
+
+})
+    
+    
+
+    
 app.listen(port, () => {
     console.log(`Example app listening on port http://localhost:${port}`)
 })
